@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CTIE — Cyber Threat Intelligence Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="scanline"></div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-box">
+      <div class="logo-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <polygon points="10,1 19,5.5 19,14.5 10,19 1,14.5 1,5.5" stroke="#00ff88" stroke-width="1.2" fill="none"/>
+          <polygon points="10,5 15,7.5 15,12.5 10,15 5,12.5 5,7.5" stroke="#00ff88" stroke-width="0.8" fill="rgba(0,255,136,0.08)"/>
+          <circle cx="10" cy="10" r="2" fill="#00ff88"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-title">CTIE</div>
+        <div class="logo-sub">Cyber Threat Intelligence Engine</div>
+      </div>
+    </div>
+  </div>
+  <div class="header-center">
+    <div class="ticker" id="ticker">SYSTEM READY — AWAITING LOG INPUT</div>
+  </div>
+  <div class="header-right">
+    <div class="threat-level" id="threat-level">
+      <span class="tl-label">THREAT LEVEL</span>
+      <span class="tl-val" id="tl-val">NONE</span>
+    </div>
+    <div class="clock" id="clock">00:00:00</div>
+  </div>
+</header>
+
+<!-- CASE STUDY BANNER -->
+<div class="case-banner">
+  <div class="case-inner">
+    <span class="case-tag">CASE STUDY</span>
+    <span class="case-text">National cybersecurity ops center scanning critical infrastructure logs for malware signatures and mutated threat variants in real time</span>
+    <span class="case-tag pipeline-tag">STAGE 1: RABIN-KARP EXACT MATCH → STAGE 2: EDIT DISTANCE MUTATION SCAN</span>
+  </div>
+</div>
+
+<main class="main">
+
+  <!-- LEFT COLUMN -->
+  <div class="col-left">
+
+    <!-- INPUT PANEL -->
+    <section class="panel panel-input">
+      <div class="panel-head">
+        <div class="ph-num">01</div>
+        <div class="ph-title">Threat Configuration</div>
+        <div class="ph-line"></div>
+        <div class="ph-status" id="sys-status">OFFLINE</div>
+      </div>
+
+      <div class="field-group">
+        <div class="field">
+          <div class="field-label">
+            <span class="fl-icon">▸</span> Network Log Stream (T)
+          </div>
+          <textarea class="field-ta" id="txt" rows="2" spellcheck="false">AABAACAADAABAABA</textarea>
+          <div class="field-meta" id="txt-meta">16 chars · log stream</div>
+        </div>
+        <div class="field">
+          <div class="field-label">
+            <span class="fl-icon">▸</span> Malware Signature (P)
+          </div>
+          <input class="field-inp" id="pat" type="text" value="AABA" spellcheck="false" />
+          <div class="field-meta" id="pat-meta">4 chars · threat signature</div>
+        </div>
+        <div class="field">
+          <div class="field-label">
+            <span class="fl-icon">▸</span> Mutation Tolerance k
+            <span class="field-hint">(max edits before SUSPECTED)</span>
+          </div>
+          <div class="k-row">
+            <input type="range" id="k-slider" min="0" max="5" value="2" step="1"
+              oninput="document.getElementById('k-val').textContent=this.value;onInputChange()"/>
+            <span class="k-display"><span id="k-val">2</span> edits</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-run" id="btn-run" onclick="startScan()">
+          <span>⬡</span> INITIATE SCAN
+        </button>
+        <button class="btn btn-step" id="btn-step" onclick="stepOnce()" disabled>
+          <span>▷</span> STEP
+        </button>
+        <button class="btn btn-rst" onclick="resetAll()">
+          <span>↺</span> RESET
+        </button>
+        <div class="spd-wrap">
+          <span class="spd-label">SPD</span>
+          <input type="range" id="speed" min="1" max="5" value="3" step="1"
+            oninput="document.getElementById('spd-val').textContent=this.value"/>
+          <span class="spd-val" id="spd-val">3</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card" id="sc-hashes">
+        <div class="sc-val" id="s-hashes">0</div>
+        <div class="sc-key">Hash Checks</div>
+        <div class="sc-bar"><div class="sc-fill" id="bar-hashes"></div></div>
+      </div>
+      <div class="stat-card" id="sc-cmp">
+        <div class="sc-val" id="s-cmp">0</div>
+        <div class="sc-key">Char Compares</div>
+        <div class="sc-bar"><div class="sc-fill" id="bar-cmp"></div></div>
+      </div>
+      <div class="stat-card critical-card" id="sc-crit">
+        <div class="sc-val red" id="s-crit">0</div>
+        <div class="sc-key">CRITICAL</div>
+        <div class="sc-bar"><div class="sc-fill red-fill" id="bar-crit"></div></div>
+      </div>
+      <div class="stat-card suspected-card" id="sc-susp">
+        <div class="sc-val amber" id="s-susp">0</div>
+        <div class="sc-key">SUSPECTED</div>
+        <div class="sc-bar"><div class="sc-fill amber-fill" id="bar-susp"></div></div>
+      </div>
+    </div>
+
+    <!-- PIPELINE -->
+    <section class="panel panel-pipe">
+      <div class="panel-head">
+        <div class="ph-num">02</div>
+        <div class="ph-title">Detection Pipeline</div>
+        <div class="ph-line"></div>
+      </div>
+      <div class="pipeline">
+        <div class="pipe-stage" id="ps1">
+          <div class="ps-icon">⬡</div>
+          <div class="ps-name">STAGE 1</div>
+          <div class="ps-algo">Rabin-Karp</div>
+          <div class="ps-desc">Rolling hash exact match</div>
+        </div>
+        <div class="pipe-arrow" id="pa1">
+          <div class="pa-line"></div>
+          <div class="pa-head">▶</div>
+          <div class="pa-label" id="pal1">—</div>
+        </div>
+        <div class="pipe-stage" id="ps2">
+          <div class="ps-icon">⬡</div>
+          <div class="ps-name">STAGE 2</div>
+          <div class="ps-algo">Edit Distance DP</div>
+          <div class="ps-desc">Mutation variant detection</div>
+        </div>
+        <div class="pipe-arrow" id="pa2">
+          <div class="pa-line"></div>
+          <div class="pa-head">▶</div>
+          <div class="pa-label" id="pal2">—</div>
+        </div>
+        <div class="pipe-verdict" id="pv">
+          <div class="pv-icon" id="pv-icon">?</div>
+          <div class="pv-text" id="pv-text">AWAITING</div>
+        </div>
+      </div>
+      <div class="hash-row">
+        <div class="hb" id="ph-badge">
+          <div class="hb-lbl">SIGNATURE HASH</div>
+          <div class="hb-val" id="ph-val">—</div>
+        </div>
+        <div class="hb" id="wh-badge">
+          <div class="hb-lbl">WINDOW HASH</div>
+          <div class="hb-val" id="wh-val">—</div>
+        </div>
+        <div class="hb hb-static">
+          <div class="hb-lbl">BASE / MOD</div>
+          <div class="hb-val">31 / 1e9+9</div>
+        </div>
+        <div class="hb" id="ed-badge">
+          <div class="hb-lbl">EDIT DISTANCE</div>
+          <div class="hb-val" id="ed-val">—</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALERT LOG -->
+    <section class="panel panel-log">
+      <div class="panel-head">
+        <div class="ph-num">04</div>
+        <div class="ph-title">Alert Log</div>
+        <div class="ph-line"></div>
+        <div class="blink-dot" id="blink-dot"></div>
+      </div>
+      <div class="terminal" id="terminal">
+        <div class="term-line"><span class="tp">CTIE&gt;</span> <span class="t-dim">system initialized. awaiting scan input.</span></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="col-right">
+
+    <!-- LOG STREAM SCANNER -->
+    <section class="panel panel-scan">
+      <div class="panel-head">
+        <div class="ph-num">03</div>
+        <div class="ph-title">Log Stream Scanner</div>
+        <div class="ph-line"></div>
+        <div class="legend">
+          <div class="leg"><div class="leg-sq lq-sig"></div>signature</div>
+          <div class="leg"><div class="leg-sq lq-scan"></div>scanning</div>
+          <div class="leg"><div class="leg-sq lq-crit"></div>critical</div>
+          <div class="leg"><div class="leg-sq lq-susp"></div>suspected</div>
+        </div>
+      </div>
+
+      <div class="char-section">
+        <div class="cs-label">SIG</div>
+        <div class="char-track" id="pat-row"></div>
+      </div>
+      <div class="scan-divider"></div>
+      <div class="char-section" style="margin-top:8px">
+        <div class="cs-label">LOG</div>
+        <div class="char-track" id="txt-row"></div>
+      </div>
+
+      <!-- Threat map -->
+      <div class="threat-map-wrap">
+        <div class="tm-label">THREAT MAP</div>
+        <div class="threat-map" id="threat-map"></div>
+      </div>
+    </section>
+
+    <!-- DP MUTATION TABLE -->
+    <section class="panel panel-dp">
+      <div class="panel-head">
+        <div class="ph-num">05</div>
+        <div class="ph-title">Edit Distance — Mutation Analysis</div>
+        <div class="ph-line"></div>
+        <div class="dp-min-display">
+          best match cost: <strong id="dp-min">—</strong>
+        </div>
+      </div>
+      <div class="dp-scroll">
+        <table class="dp-table" id="dp-table"></table>
+      </div>
+    </section>
+
+    <!-- VERDICT BOARD -->
+    <section class="panel panel-verdict">
+      <div class="panel-head">
+        <div class="ph-num">06</div>
+        <div class="ph-title">Scan Results</div>
+        <div class="ph-line"></div>
+      </div>
+      <div class="verdict-list" id="verdict-list">
+        <div class="vl-empty">No threats detected yet. Initiate scan to begin analysis.</div>
+      </div>
+    </section>
+
+  </div>
+
+</main>
+
+<script src="algorithm.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
